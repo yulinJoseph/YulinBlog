@@ -1,4 +1,4 @@
-baseURL: "https://examplesite.com/YulinBlog"
+baseURL: "https://yulinjoseph.github.io/YulinBlog/"
 title: yulin's Blog
 pagination.pagerSize: 10
 theme: [hugo-embed-pdf-shortcode, PaperMod]

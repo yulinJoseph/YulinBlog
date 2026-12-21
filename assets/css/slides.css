@@ -1,0 +1,209 @@
+.main:has(#slides:not([hidden], .reading)) {
+  --main-width: 980px;
+}
+
+#slides {
+  --accent: #166e68;
+  --ink: #142e3d;
+  --muted: #4d6473;
+  --paper: #fff;
+  --rule: #d5e1e5;
+  --tint: #edf6f5;
+  font: 500 14px/1.4 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px #0d34430b;
+  overflow: hidden;
+}
+
+[data-theme="dark"] #slides {
+  --accent: #77d9c6;
+  --ink: #edf5fa;
+  --muted: #adc2ce;
+  --paper: #18232e;
+  --rule: #364751;
+  --tint: #21373f;
+}
+
+#slides .deck-bar,
+#slides .deck-nav,
+#slides button,
+#slides .deck-picker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#slides .deck-bar {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+#slides .deck-nav { margin-right: auto; gap: 2px; }
+#slides button, #slides .deck-picker {
+  color: inherit;
+  border-radius: 7px;
+  padding: 0 12px;
+  height: 36px;
+  font-weight: 600;
+  justify-content: center;
+}
+
+#slides svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#slides .deck-nav button { padding: 0 9px; }
+#slides button:disabled { opacity: .32; cursor: default; }
+#slides button:enabled:hover, #slides .deck-picker:hover { background: var(--tint); }
+#slides .deck-picker { position: relative; min-width: 92px; font-variant-numeric: tabular-nums; padding: 0 6px; }
+#slides .deck-picker svg { width: 13px; }
+#slides .deck-picker:focus-within { outline: 2px solid var(--accent); }
+#slides select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#slides [data-present] { color: var(--paper); background: var(--accent); }
+#slides [data-present]:enabled:hover { background: var(--accent); filter: brightness(1.1); }
+#slides .deck-track {
+  background: var(--rule);
+  height: 4px;
+}
+#slides .deck-track::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+}
+
+#slides.reading .deck-stage,
+#slides.reading .deck-track,
+#slides.reading .deck-nav,
+#slides.presenting [data-read] { display: none; }
+#slides.reading .deck-bar { justify-content: flex-end; border: 0; }
+#slides.presenting {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+}
+html:has(#slides.presenting) { overflow: hidden; }
+#slides.presenting .deck-stage { height: auto; min-height: 0; flex: 1; }
+#slides.presenting .deck-bar { order: 2; justify-content: space-between; border: 0; }
+
+#slides .deck-stage {
+  container-type: size;
+  margin: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  min-height: 420px;
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: linear-gradient(135deg, var(--tint), transparent 25%);
+  touch-action: pan-y pinch-zoom;
+}
+#slides .deck-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#slides .slides > section {
+  height: 100%;
+  overflow: auto;
+  padding: 0;
+  text-align: left;
+  scrollbar-width: thin;
+}
+
+#slides .deck-body {
+  --content-gap: .7em;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  padding: 4cqh 5cqw;
+  font-size: clamp(16px, min(2.12cqw, 3.8cqh), 48px);
+  font-weight: 400;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+#slides .deck-body :is(h1,h2,h3,h4,h5,h6) {
+  color: inherit;
+  font-size: 1.4em;
+  line-height: 1.16;
+  letter-spacing: -.025em;
+  margin: 0 0 .55em;
+}
+#slides .deck-body h1 { font-size: 1.7em; }
+#slides .deck-body h1:has(+ h2) {
+  color: var(--accent);
+  font-size: .8em;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+#slides .deck-body h2 { font-size: 1.52em; }
+#slides .deck-body :is(ul,ol) { padding-inline-start: 1.35em; margin-top: 0; }
+#slides .deck-body li { margin: .25em 0; }
+#slides .deck-body li::marker { color: var(--accent); font-weight: 600; }
+#slides .deck-body a { color: var(--accent); }
+#slides .deck-body img {
+  max-height: 66cqh;
+  max-width: 100%;
+  width: auto;
+  margin: 0 auto;
+  border-radius: 4px;
+}
+#slides .deck-body > ol + p:last-child img { max-height: 36cqh; }
+#slides .deck-body > p:has(+ p) img { max-height: 48cqh; }
+#slides .deck-body .katex-display { margin: .15em 0; padding-block: .15em; }
+#slides .deck-body .katex { font-size: 1.08em; }
+#slides .deck-body pre { overflow-x: auto; }
+#slides .deck-body > :last-child { margin-bottom: 0; }
+
+/* A single heading is a divider. The opening page doubles as a title slide. */
+#slides :is(.slides > section:first-child .deck-body, .deck-body:has(> h1:only-child)) {
+  align-items: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: clamp(15px, 1.8cqw, 38px);
+}
+#slides .slides > section:first-child h1,
+#slides .deck-body > h1:only-child {
+  color: var(--ink);
+  font-size: clamp(26px, 4.1cqw, 86px);
+  text-wrap: balance;
+}
+#slides .slides > section:first-child h1::before {
+  content: "";
+  display: block;
+  background: var(--accent);
+  width: 1.6em;
+  height: 4px;
+  margin: 0 auto .7em;
+}
+#slides .slides > section:first-child img {
+  max-height: 31cqh;
+  margin-block: 1em;
+  background: #fff;
+}
+
+@container (max-width: 680px) {
+  #slides .deck-body { padding: 22px 20px; }
+  #slides .deck-body h1, #slides .deck-body h2 { font-size: 1.32em; }
+  #slides .deck-body p:has(.katex) { overflow-x: auto; padding-block: .35em; }
+}
+@media (max-width: 660px) {
+  .main:has(#slides) .post-title { font-size: clamp(23px, 6.7vw, 34px); }
+  #slides .deck-bar { padding: 7px 5px; gap: 2px; }
+  #slides button { padding-inline: 7px; font-size: 13px; }
+  #slides .deck-nav button { padding: 0 6px; }
+  #slides .deck-picker { font-size: 13px; min-width: 70px; gap: 3px; }
+  #slides .deck-bar > button svg { display: none; }
+  #slides .deck-stage { min-height: clamp(380px, 57dvh, 580px); }
+}
+@media print {
+  #slides { display: none !important; }
+  .post-single > .post-content[hidden] { display: block; }
+}

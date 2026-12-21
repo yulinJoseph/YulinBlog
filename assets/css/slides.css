@@ -175,14 +175,6 @@ html:has(#slides.presenting) { overflow: hidden; }
   font-size: clamp(26px, 4.1cqw, 86px);
   text-wrap: balance;
 }
-#slides .slides > section:first-child h1::before {
-  content: "";
-  display: block;
-  background: var(--accent);
-  width: 1.6em;
-  height: 4px;
-  margin: 0 auto .7em;
-}
 #slides .slides > section:first-child img {
   max-height: 31cqh;
   margin-block: 1em;

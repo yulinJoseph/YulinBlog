@@ -1,4 +1,4 @@
-// Use the HTML already rendered by Hugo and KaTeX, including local images and code.
+// Reuse Hugo's pre-rendered HTML, including the KaTeX and MathML markup.
 document.addEventListener("DOMContentLoaded", async () => {
   const player = document.getElementById("slides");
   const article = document.querySelector(".post-single > .post-content");
@@ -30,6 +30,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     body.append(...nodes.map(node => node.cloneNode(true)));
     body.querySelectorAll(".anchor").forEach(anchor => anchor.remove());
     body.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+    // Let a horizontal drag scroll a wide equation instead of advancing a slide.
+    body.querySelectorAll(".katex").forEach(math => math.setAttribute("data-prevent-swipe", ""));
     const title = [...body.querySelectorAll("h1,h2")].map(h => h.textContent).join(" · ");
     picker.add(new Option(`${index + 1}. ${title || body.textContent.trim().slice(0, 50)}`, index));
     page.append(body);
@@ -86,6 +88,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   article.before(player);
   player.hidden = false;
+  // While the stage is hidden, Reveal's resize event can recursively trigger
+  // its own window resize handler because the calculated scale is NaN.
+  stage.addEventListener("resize", event => event.stopPropagation());
   try {
     await deck.initialize();
   } catch (error) {
@@ -134,6 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   stage.addEventListener("load", fit, true);
   document.fonts.ready.then(fit);
+  document.fonts.addEventListener("loadingdone", fit);
   new ResizeObserver(() => {
     if (!reading()) { deck.layout(); fit(); }
   }).observe(stage);

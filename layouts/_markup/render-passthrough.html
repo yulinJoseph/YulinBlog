@@ -1,0 +1,9 @@
+{{- $options := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") -}}
+{{- with try (transform.ToMath .Inner $options) -}}
+  {{- if .Err -}}
+    {{- errorf "KaTeX error at %s — %s" $.Position .Err -}}
+  {{- else -}}
+    {{- $.Page.Store.Set "hasMath" true -}}
+    {{- .Value -}}
+  {{- end -}}
+{{- end -}}

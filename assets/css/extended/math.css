@@ -1,0 +1,20 @@
+/* Keep wide equations scrollable without widening the article or the slide. */
+:is(.post-content, .deck-body) .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: .25em;
+}
+
+:is(.post-content, .deck-body) .katex-display > .katex {
+  width: max-content;
+  min-width: 100%;
+}
+
+@media (max-width: 768px) {
+  :is(.post-content, .deck-body) p:has(.katex) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: .35em;
+  }
+}

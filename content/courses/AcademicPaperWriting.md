@@ -136,7 +136,9 @@ In this work, we utilize **an universal feature extractor Dinov2**[13], followed
 
 For **geometry feature**, we first obtain the coordinates of 3D points $\lbrace{p_i}\rbrace^{N}_{i=1}$ through ray sampling. Then, we use a NeRF-based frequency encoding[14] to get vector $\gamma\left(p\right)$:
 
-$$\gamma\left(p\right)=\left(sin2^0\pi{p},cos2^0\pi{p},\dots,sin2^{L-1}\pi{p},cos2^{L-1}\pi{p}\right),$$
+$$
+\gamma\left(p\right)=\left(\sin 2^0\pi{p},\cos 2^0\pi{p},\dots,\sin 2^{L-1}\pi{p},\cos 2^{L-1}\pi{p}\right),
+$$
 
 where $L$ defines the total count of frequencies used. We use $L=6$ for 3D coordinates. $\gamma\left(p\right)$ is processed through geometry MLP $E_\theta\left(\gamma\left(p\right)\right)$ to obtain geometry feature $f_g$, which stores geometry information of the environment.
 
@@ -148,12 +150,17 @@ where $L$ defines the total count of frequencies used. We use $L=6$ for 3D coord
 
 Then, we leverage the structural property of geometry to guide attention. $f_g$ is used as $Q$, $f_a$ is used as $K$, and $f_s$ is used as $V$, to perform cross-attention calculation to obtain fused semantic feature $T_s$:
 
-$$T_s=softmax\left(\frac{f_g\cdot{f_a^T}}{\sqrt{\left \lVert  f_a \right \rVert^2_2 } }\right)f_s.$$
+$$
+T_s=\operatorname{softmax}\left(\frac{f_g\cdot{f_a^T}}{\sqrt{\left \lVert f_a \right \rVert^2_2 } }\right)f_s.
+$$
+
 (added a dot and modified the parentheses compared to paper)
 
 Through this fusion, the weighted combination of semantic information is dynamically adjusted based on geometry and appearance feature matches, thereby minimizing the influence of incorrect semantic predictions by highlighting matches and downplaying mismatches. Moreover, we utilize $f_a$, $f_g$ and fused semantic features $T_s$ as $V$, $Q$ and $K$, to obtain fused appearance feature $T_a$ respectively:
 
-$$T_a=softmax\left(\frac{f_g\cdot{T_s^{T}}}{\sqrt{\left \lVert  T_s \right \rVert^2_2 } }\right)f_a.$$
+$$
+T_a=\operatorname{softmax}\left(\frac{f_g\cdot{T_s^{T}}}{\sqrt{\left \lVert T_s \right \rVert^2_2 } }\right)f_a.
+$$
 
 ---
 
@@ -205,9 +212,13 @@ Currently, existing NeRF-based semantic modeling methods employ single-level neu
 
 **Rendering.** We sample N points on the ray $\lbrace{p_n}\rbrace_{i=1}^N$ to generate color $c\left(p_n\right)$, semantic $s\left(p_n\right)$ and TSDF $d\left(p_n\right)$ values of these points through decoder $D_\theta\left(p_n\right)$. Then, we use the SDF-based rendering method proposed in StyleSDF [21] to convert SDF values into volume densities:
 
-$$\sigma_g\left(p_n\right)=\frac{1}{\alpha_g}\cdot{sigmoid}\left(-\frac{d\left(p_n\right)}{\alpha_g}\right),$$
+$$
+\sigma_g\left(p_n\right)=\frac{1}{\alpha_g}\cdot\operatorname{sigmoid}\left(-\frac{d\left(p_n\right)}{\alpha_g}\right),
+$$
 
-$$\sigma_s\left(p_n\right)=\frac{1}{\alpha_s}\cdot{sigmoid}\left(-\frac{d\left(p_n\right)}{\alpha_s}\right),$$
+$$
+\sigma_s\left(p_n\right)=\frac{1}{\alpha_s}\cdot\operatorname{sigmoid}\left(-\frac{d\left(p_n\right)}{\alpha_s}\right),
+$$
 
 where $\alpha_g$ represents a learnable parameter that determines the level of sharpness along the surface boundary. Another learnable parameter $\alpha_s$ is used for semantic rendering.
 
@@ -219,15 +230,23 @@ where $\alpha_g$ represents a learnable parameter that determines the level of s
 
 Volume density $\sigma_g\left(p_n\right)$ is subsequently utilized in rendering both the color and depth associated with each ray to obtain rendered color $\hat{c}$ and depth $\hat{d}$:
 
-$$w_g=\exp\left(-\sum_{i=1}^{n-1}\sigma_g\left(p_i\right)\right)\left(1-\exp\left(-\sigma_g\left(p_n\right)\right)\right),$$
+$$
+w_g=\exp\left(-\sum_{i=1}^{n-1}\sigma_g\left(p_i\right)\right)\left(1-\exp\left(-\sigma_g\left(p_n\right)\right)\right),
+$$
 
-$$\hat{c}=\sum^{N}\_{i=1}w_g\cdot{c\left(p_n\right)}, \hat{d}=\sum^{N}\_{n=1}w_g\cdot{z_n}.$$
+$$
+\hat{c}=\sum^{N}_{i=1}w_g\cdot{c\left(p_n\right)}, \hat{d}=\sum^{N}_{n=1}w_g\cdot{z_n}.
+$$
 
 In this context, $z_n$ represents the depth of point pn in relation to the camera’s pose. $\sigma_s\left(p_n\right)$ is used in semantic rendering and obtain rendered semantic $\hat{s}$:
 
-$$w_s=\exp\left(-\sum_{i=1}^{n-1}\sigma_s\left(p_i\right)\right)\left(1-\exp\left(-\sigma_s\left(p_n\right)\right)\right),$$
+$$
+w_s=\exp\left(-\sum_{i=1}^{n-1}\sigma_s\left(p_i\right)\right)\left(1-\exp\left(-\sigma_s\left(p_n\right)\right)\right),
+$$
 
-$$\hat{s}=\sum^{N}_{i=1}w_s\cdot{s\left(p_n\right)}.$$
+$$
+\hat{s}=\sum^{N}_{i=1}w_s\cdot{s\left(p_n\right)}.
+$$
 
 ---
 
@@ -237,7 +256,9 @@ $$\hat{s}=\sum^{N}_{i=1}w_s\cdot{s\left(p_n\right)}.$$
 
 **Semantic Loss.** For the supervision of semantic information, we use cross-entropy loss. It is worth noting that in the process of rendering semantics, we detach the gradient to prevent the semantic loss from interfering with the optimization of geometry and appearance features:
 
-$$\mathcal{L}\_s=-\sum\_{m\in{M}}\sum^{L}_{l=1}p_l\left(m\right)\cdot\log\hat{p_l}\left(m\right),$$
+$$
+\mathcal{L}_s=-\sum_{m\in{M}}\sum^{L}_{l=1}p_l\left(m\right)\cdot\log\hat{p_l}\left(m\right),
+$$
 
 where $p_l$ represents multi-class semantic probability at class $l$ of the ground truth map.
 
@@ -249,7 +270,9 @@ where $p_l$ represents multi-class semantic probability at class $l$ of the grou
 
 **Feature Loss.** When only using color, depth, and semantic values as supervision signals, the MLP network will overly focus on less significant details and ignore some more salient features. To address this problem, feature loss is constructed and utilized to provide additional guidance for updating feature plane and MLP network. By providing direct supervision on intermediate features, this higher-level loss enables the scene representation to preserve important details:
 
-$$\mathcal{L}=\left \lVert  f\_\mathrm{extract}-f\_\mathrm{interp} \right \rVert\_1.$$
+$$
+\mathcal{L}=\left \lVert f_\mathrm{extract}-f_\mathrm{interp} \right \rVert_1.
+$$
 
 where $f_\mathrm{extract}$ represents the feature map, $f_\mathrm{interp}$ stands for features obtained by the interpolation from the feature planes. The extracted features are more accurate and used as supervision signals.
 
@@ -261,9 +284,13 @@ where $f_\mathrm{extract}$ represents the feature map, $f_\mathrm{interp}$ stand
 
 **Color and Depth Loss.** The input is RGB-D frames containing ground truth RGB and depth values. We construct color and depth loss by comparing the rendered RGB and depth values with the ground truth values. These loss functions are then utilized for updating the network:
 
-$$\mathcal{L}\_c=\frac{1}{|M|}\sum^{|M|}\_{i=0}\left \lVert  C_i-C^{gt}_{i} \right \rVert,$$
+$$
+\mathcal{L}_c=\frac{1}{|M|}\sum^{|M|}_{i=0}\left \lVert C_i-C^{gt}_{i} \right \rVert,
+$$
 
-$$\mathcal{L}\_d=\frac{1}{|M|}\sum^{|M|}\_{i=0}\left \lVert  D_i-D^{gt}_{i} \right \rVert,$$
+$$
+\mathcal{L}_d=\frac{1}{|M|}\sum^{|M|}_{i=0}\left \lVert D_i-D^{gt}_{i} \right \rVert,
+$$
 
 where $C_i$, $D_i$ are rendered RGB and depth values, $C_i^{gt}$, $D_i^{gt}$ are ground truth values.
 
@@ -293,7 +320,7 @@ $\text{Depth L1} = \frac{1}{N} \sum_{i=1}^{N} |D_{\text{pred},i} - D_{\text{gt},
 
 $\text{Acc} = \frac{1}{N} \sum_{i=1}^{N} \min_{p_j^{\text{gt}} \in S^{\text{gt}}} \lVert \mathbf{p}_i^{\text{pred}} - \mathbf{p}_j^{\text{gt}}\rVert$ (Accuracy)
 
-$\text{Comp} = \frac{1}{M} \sum_{i=1}^{M} \min_{p_j^{\text{pred}} \in S^{\text{pred}}} \lVert \mathbf{p}\_i^{\text{gt}} - \mathbf{p}\_j^{\text{pred}}\rVert$ (Completeness)
+$\text{Comp} = \frac{1}{M} \sum_{i=1}^{M} \min_{p_j^{\text{pred}} \in S^{\text{pred}}} \lVert \mathbf{p}_i^{\text{gt}} - \mathbf{p}_j^{\text{pred}}\rVert$ (Completeness)
 
 $\text{Comp. Ratio} = \frac{1}{M} \sum_{i=1}^{M} \mathbb{1}\left[ \min_{p_j^{\text{pred}} \in S^{\text{pred}}} \lVert \mathbf{p}_i^{\text{gt}} - \mathbf{p}_j^{\text{pred}}\rVert < \delta \right]$ (Completion Ratio)
 
@@ -303,7 +330,7 @@ $\text{Comp. Ratio} = \frac{1}{M} \sum_{i=1}^{M} \mathbb{1}\left[ \min_{p_j^{\te
 
 ## Trajectory error
 
-$\text{ATE Mean} = \frac{1}{N} \sum\_{i=1}^{N} \lVert \mathbf{p}\_i^{\text{pred}} - \mathbf{p}\_i^{\text{gt}}\rVert$ (Absolute Trajectory Error Mean)
+$\text{ATE Mean} = \frac{1}{N} \sum_{i=1}^{N} \lVert \mathbf{p}_i^{\text{pred}} - \mathbf{p}_i^{\text{gt}}\rVert$ (Absolute Trajectory Error Mean)
 
 $\text{ATE RMSE} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} \lVert \mathbf{p}_i^{\text{pred}} - \mathbf{p}_i^{\text{gt}}\rVert^2}$ (Absolute Trajectory Error Root Mean Square Error)
 
